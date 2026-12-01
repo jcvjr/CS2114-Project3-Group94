@@ -72,7 +72,7 @@ public class GameStateTest {
         assertEquals(60, game.getSecondsLeftInDay());
         assertEquals(0, game.getQueueSize());
         assertEquals(6, game.getQueueCapacity());
-        assertEquals(GameState.Status.PLAYING, game.getStatus());
+        assertEquals(GameStatus.PLAYING, game.getStatus());
         assertEquals("", game.getMessage());
     }
 
@@ -141,7 +141,7 @@ public class GameStateTest {
         // 48 and 54 s each turn a customer away.
         tick(54);
         assertEquals(0, game.getLives());
-        assertEquals(GameState.Status.LOST, game.getStatus());
+        assertEquals(GameStatus.LOST, game.getStatus());
     }
 
     @Test
@@ -177,7 +177,7 @@ public class GameStateTest {
     @Test
     public void survivingSevenDaysWins() {
         tickAndServe(7 * 60);
-        assertEquals(GameState.Status.WON, game.getStatus());
+        assertEquals(GameStatus.WON, game.getStatus());
         assertEquals(7, game.getDay());
         assertTrue(game.getLives() > 0);
     }
@@ -192,7 +192,7 @@ public class GameStateTest {
     @Test
     public void nothingChangesAfterTheGameEnds() {
         tick(60); // lost, see leftoverCustomersBeyondYourLivesLoseTheGame
-        assertEquals(GameState.Status.LOST, game.getStatus());
+        assertEquals(GameStatus.LOST, game.getStatus());
         int[] calls = { 0 };
         game.addListener(() -> calls[0]++);
         int seconds = game.getSecondsLeftInDay();
@@ -297,7 +297,7 @@ public class GameStateTest {
         game = patientGame();
         tick(53); // walk-outs at 23 s, 38 s and 53 s
         assertEquals(0, game.getLives());
-        assertEquals(GameState.Status.LOST, game.getStatus());
+        assertEquals(GameStatus.LOST, game.getStatus());
         assertTrue(game.getMessage().contains("got tired of waiting"),
             game.getMessage());
     }
@@ -369,7 +369,7 @@ public class GameStateTest {
     @Test
     public void winningDaySevenDoesNotPause() {
         tickAndServe(7 * 60);
-        assertEquals(GameState.Status.WON, game.getStatus());
+        assertEquals(GameStatus.WON, game.getStatus());
         assertFalse(game.isBetweenDays());
     }
 
@@ -409,7 +409,7 @@ public class GameStateTest {
         tickAndServe(40);
         tick(20); // two customers left waiting
         assertEquals(1, game.getLives());
-        assertEquals(GameState.Status.PLAYING, game.getStatus());
+        assertEquals(GameStatus.PLAYING, game.getStatus());
         assertTrue(game.isBetweenDays());
         assertTrue(game.getMessage().contains("2 customers"), game.getMessage());
     }
@@ -426,7 +426,7 @@ public class GameStateTest {
     public void leftoverCustomersBeyondYourLivesLoseTheGame() {
         tick(60); // never served anyone: 1 turned away, 6 left in line
         assertEquals(0, game.getLives());
-        assertEquals(GameState.Status.LOST, game.getStatus());
+        assertEquals(GameStatus.LOST, game.getStatus());
         assertFalse(game.isBetweenDays());
     }
 
@@ -464,7 +464,7 @@ public class GameStateTest {
         tickAndServe(7 * 60 - 6);
         tick(5); // one customer arrives at 55 s and is left waiting
         tick(1);
-        assertEquals(GameState.Status.WON, game.getStatus());
+        assertEquals(GameStatus.WON, game.getStatus());
         assertEquals(2, game.getLives());
     }
 
@@ -597,7 +597,7 @@ public class GameStateTest {
         assertFalse(game.completeFrontOrder());
         assertEquals(GameState.EMPTY_MESSAGE, game.getMessage());
         assertEquals(3, game.getLives());
-        assertEquals(GameState.Status.PLAYING, game.getStatus());
+        assertEquals(GameStatus.PLAYING, game.getStatus());
     }
 
     @Test
@@ -752,14 +752,30 @@ public class GameStateTest {
         }
     }
 
+    @Test
+    public void totalDaysIsSevenAndNeverChanges() {
+        assertEquals(7, game.getTotalDays());
+        tick(60);
+        game.restart();
+        assertEquals(7, game.getTotalDays());
+    }
+
+    @Test
+    public void getTotalDaysMatchesTheConstantTheRulesUse() {
+        assertEquals(GameState.TOTAL_DAYS, game.getTotalDays());
+        tickAndServe(GameState.TOTAL_DAYS * GameState.SECONDS_PER_DAY);
+        assertEquals(GameStatus.WON, game.getStatus());
+        assertEquals(game.getTotalDays(), game.getDay());
+    }
+
     // ---- restart ----
 
     @Test
     public void restartAfterLosingGivesAFreshGame() {
         tick(60); // lost on the first closing
-        assertEquals(GameState.Status.LOST, game.getStatus());
+        assertEquals(GameStatus.LOST, game.getStatus());
         game.restart();
-        assertEquals(GameState.Status.PLAYING, game.getStatus());
+        assertEquals(GameStatus.PLAYING, game.getStatus());
         assertEquals(3, game.getLives());
         assertEquals(1, game.getDay());
         assertEquals(60, game.getSecondsLeftInDay());
@@ -774,9 +790,9 @@ public class GameStateTest {
     @Test
     public void restartAfterWinningGivesAFreshGame() {
         tickAndServe(7 * 60);
-        assertEquals(GameState.Status.WON, game.getStatus());
+        assertEquals(GameStatus.WON, game.getStatus());
         game.restart();
-        assertEquals(GameState.Status.PLAYING, game.getStatus());
+        assertEquals(GameStatus.PLAYING, game.getStatus());
         assertEquals(1, game.getDay());
         assertEquals(3, game.getLives());
     }

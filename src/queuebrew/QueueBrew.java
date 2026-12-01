@@ -96,7 +96,7 @@ public class QueueBrew {
 
     private void onTimerTick() {
         game.tick();
-        if (game.getStatus() != GameState.Status.PLAYING) {
+        if (game.getStatus() != GameStatus.PLAYING) {
             timer.stop();
         }
     }

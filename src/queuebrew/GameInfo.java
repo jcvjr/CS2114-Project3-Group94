@@ -6,6 +6,12 @@ package queuebrew;
 public interface GameInfo {
 
     /**
+     * @return how many days a game lasts, so the view never needs the model's
+     *         constants
+     */
+    int getTotalDays();
+
+    /**
      * @return lives the player has left
      */
     int getLives();
@@ -38,7 +44,7 @@ public interface GameInfo {
     /**
      * @return PLAYING, WON or LOST
      */
-    GameState.Status getStatus();
+    GameStatus getStatus();
 
     /**
      * @return the latest message for the player, or "" if there is none

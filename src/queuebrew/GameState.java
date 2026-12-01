@@ -11,11 +11,6 @@ import java.util.Random;
  */
 public class GameState implements GameInfo {
 
-    /** Where the game stands. */
-    public enum Status {
-        PLAYING, WON, LOST
-    }
-
     /** Lives the player starts with. */
     public static final int STARTING_LIVES = 3;
     /** Number of days in a game. */
@@ -81,7 +76,7 @@ public class GameState implements GameInfo {
     private int frontPatienceLeft;
     private int currentArrivalInterval;
     private boolean betweenDays;
-    private Status status;
+    private GameStatus status;
     private String message;
 
     /**
@@ -168,7 +163,7 @@ public class GameState implements GameInfo {
         penaltySecondsLeft = 0;
         frontPatienceLeft = patienceSeconds;
         betweenDays = false;
-        status = Status.PLAYING;
+        status = GameStatus.PLAYING;
         message = "";
         currentArrivalInterval = nextArrivalInterval(day);
     }
@@ -203,7 +198,7 @@ public class GameState implements GameInfo {
      * game is paused between days.
      */
     public void tick() {
-        if (status != Status.PLAYING || betweenDays) {
+        if (status != GameStatus.PLAYING || betweenDays) {
             return;
         }
         message = "";
@@ -216,7 +211,7 @@ public class GameState implements GameInfo {
             frontPatienceLeft--;
             if (frontPatienceLeft <= 0) {
                 frontWalksOut();
-                if (status != Status.PLAYING) {
+                if (status != GameStatus.PLAYING) {
                     notifyListeners();
                     return;
                 }
@@ -231,7 +226,7 @@ public class GameState implements GameInfo {
             addArrival();
             currentArrivalInterval = nextArrivalInterval(day);
         }
-        if (status == Status.PLAYING && secondsLeftInDay == 0) {
+        if (status == GameStatus.PLAYING && secondsLeftInDay == 0) {
             endDay();
         }
         notifyListeners();
@@ -251,7 +246,7 @@ public class GameState implements GameInfo {
             throw new IllegalArgumentException("unknown ingredient: "
                 + ingredient);
         }
-        if (status != Status.PLAYING || betweenDays || penaltySecondsLeft > 0) {
+        if (status != GameStatus.PLAYING || betweenDays || penaltySecondsLeft > 0) {
             return false;
         }
         if (cup.size() >= CUP_CAPACITY) {
@@ -270,7 +265,7 @@ public class GameState implements GameInfo {
      * serving a wrong-order penalty.
      */
     public void clearCup() {
-        if (status != Status.PLAYING || betweenDays || penaltySecondsLeft > 0) {
+        if (status != GameStatus.PLAYING || betweenDays || penaltySecondsLeft > 0) {
             return;
         }
         cup.clear();
@@ -288,7 +283,7 @@ public class GameState implements GameInfo {
      *         penalty, or the game is over
      */
     public boolean completeFrontOrder() {
-        if (status != Status.PLAYING || betweenDays || penaltySecondsLeft > 0) {
+        if (status != GameStatus.PLAYING || betweenDays || penaltySecondsLeft > 0) {
             return false;
         }
         Customer front = line.peek();
@@ -328,7 +323,7 @@ public class GameState implements GameInfo {
             lives--;
             message = TURNED_AWAY_MESSAGE;
             if (lives <= 0) {
-                status = Status.LOST;
+                status = GameStatus.LOST;
             }
         }
     }
@@ -341,7 +336,7 @@ public class GameState implements GameInfo {
         lives--;
         message = leaving.getName() + " got tired of waiting and left: -1 life.";
         if (lives <= 0) {
-            status = Status.LOST;
+            status = GameStatus.LOST;
         }
     }
 
@@ -353,12 +348,12 @@ public class GameState implements GameInfo {
                 + " still in line at closing: -" + leftover
                 + (leftover == 1 ? " life." : " lives.");
             if (lives == 0) {
-                status = Status.LOST;
+                status = GameStatus.LOST;
                 return;
             }
         }
         if (day == TOTAL_DAYS) {
-            status = Status.WON;
+            status = GameStatus.WON;
         }
         else {
             day++;
@@ -412,6 +407,11 @@ public class GameState implements GameInfo {
     }
 
     @Override
+    public int getTotalDays() {
+        return TOTAL_DAYS;
+    }
+
+    @Override
     public int getLives() {
         return lives;
     }
@@ -442,7 +442,7 @@ public class GameState implements GameInfo {
     }
 
     @Override
-    public Status getStatus() {
+    public GameStatus getStatus() {
         return status;
     }
 

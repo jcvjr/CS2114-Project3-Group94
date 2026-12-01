@@ -29,7 +29,7 @@ public class ModelDriver {
             }
         });
         int seconds = 0;
-        while (game.getStatus() == GameState.Status.PLAYING) {
+        while (game.getStatus() == GameStatus.PLAYING) {
             if (game.isBetweenDays()) {
                 System.out.println("Day " + (game.getDay() - 1) + " complete!");
                 game.startNextDay();

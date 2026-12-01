@@ -127,7 +127,7 @@ public class QueueBrewGUITest {
     /** Plays the whole game through the model, serving every customer. */
     private void playAWinningGame() {
         onEdt(() -> {
-            while (game.getStatus() == GameState.Status.PLAYING) {
+            while (game.getStatus() == GameStatus.PLAYING) {
                 if (game.isBetweenDays()) {
                     // done in the same task, so the popup never gets to open
                     game.startNextDay();
@@ -265,7 +265,7 @@ public class QueueBrewGUITest {
     @Test
     public void losingShowsTheGameOverScreenWithTheReason() {
         ticks(60); // never served anyone: the line is full and left waiting
-        assertEquals(GameState.Status.LOST, game.getStatus());
+        assertEquals(GameStatus.LOST, game.getStatus());
         assertTrue(find("endScreen").isVisible());
         assertFalse(find("gameScreen").isVisible());
         assertEquals("GAME OVER", text("endTitleLabel"));
@@ -277,7 +277,7 @@ public class QueueBrewGUITest {
     @Test
     public void winningShowsTheYouWinScreen() {
         playAWinningGame();
-        assertEquals(GameState.Status.WON, game.getStatus());
+        assertEquals(GameStatus.WON, game.getStatus());
         assertTrue(find("endScreen").isVisible());
         assertFalse(find("gameScreen").isVisible());
         assertEquals("YOU WIN!", text("endTitleLabel"));
@@ -289,9 +289,9 @@ public class QueueBrewGUITest {
     @Test
     public void playAgainStartsANewGameAndBringsBackTheGameScreen() {
         ticks(60);
-        assertEquals(GameState.Status.LOST, game.getStatus());
+        assertEquals(GameStatus.LOST, game.getStatus());
         click("playAgainButton");
-        assertEquals(GameState.Status.PLAYING, game.getStatus());
+        assertEquals(GameStatus.PLAYING, game.getStatus());
         assertEquals(3, game.getLives());
         assertEquals(1, game.getDay());
         assertTrue(find("gameScreen").isVisible());
@@ -308,7 +308,7 @@ public class QueueBrewGUITest {
     public void playAgainWorksAfterAWinToo() {
         playAWinningGame();
         click("playAgainButton");
-        assertEquals(GameState.Status.PLAYING, game.getStatus());
+        assertEquals(GameStatus.PLAYING, game.getStatus());
         assertEquals("Day 1 of 7", text("dayLabel"));
         assertTrue(find("gameScreen").isVisible());
     }

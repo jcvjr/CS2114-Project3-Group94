@@ -174,14 +174,14 @@ public class QueueBrewGUI implements GameListener {
 
     @Override
     public void gameChanged() {
-        if (info.getStatus() != GameState.Status.PLAYING) {
+        if (info.getStatus() != GameStatus.PLAYING) {
             showEndScreen();
             return;
         }
         cards.show(screens, GAME_SCREEN);
 
         dayLabel.setText("Day " + info.getDay() + " of "
-            + GameState.TOTAL_DAYS);
+            + info.getTotalDays());
         timeLabel.setText("Time left: "
             + TimeUtil.formatTime(info.getSecondsLeftInDay()));
         livesLabel.setText("Lives: " + info.getLives());
@@ -226,18 +226,18 @@ public class QueueBrewGUI implements GameListener {
 
     /** Replaces the game with the win or lose screen. */
     private void showEndScreen() {
-        boolean won = info.getStatus() == GameState.Status.WON;
+        boolean won = info.getStatus() == GameStatus.WON;
         endTitleLabel.setText(won ? "YOU WIN!" : "GAME OVER");
         if (won) {
             endDetailLabel.setText("You kept the shop running for all "
-                + GameState.TOTAL_DAYS + " days.");
+                + info.getTotalDays() + " days.");
             endStatsLabel.setText("Lives left: " + info.getLives());
         }
         else {
             endDetailLabel.setText(info.getMessage().isEmpty()
                 ? "You ran out of lives." : info.getMessage());
             endStatsLabel.setText("You reached day " + info.getDay() + " of "
-                + GameState.TOTAL_DAYS + ".");
+                + info.getTotalDays() + ".");
         }
         cards.show(screens, END_SCREEN);
     }
