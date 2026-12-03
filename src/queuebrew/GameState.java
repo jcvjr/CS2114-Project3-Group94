@@ -452,6 +452,11 @@ public class GameState implements GameInfo {
     }
 
     @Override
+    public int getPatienceSeconds() {
+        return patienceSeconds;
+    }
+
+    @Override
     public int getFrontPatienceLeft() {
         return line.isEmpty() ? 0 : frontPatienceLeft;
     }

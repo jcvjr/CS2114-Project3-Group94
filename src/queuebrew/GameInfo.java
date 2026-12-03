@@ -58,6 +58,12 @@ public interface GameInfo {
     int getFrontPatienceLeft();
 
     /**
+     * @return the full patience of a customer at the front of the line, in
+     *         seconds, so the view can draw how much of it is left
+     */
+    int getPatienceSeconds();
+
+    /**
      * @return true while the game is paused after a day ends, waiting to start
      *         the next one. {@link #getDay()} is then the upcoming day, so the
      *         day just finished is {@code getDay() - 1}.

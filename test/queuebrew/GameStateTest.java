@@ -768,6 +768,13 @@ public class GameStateTest {
         assertEquals(game.getTotalDays(), game.getDay());
     }
 
+    @Test
+    public void patienceSecondsReportsTheFullPatience() {
+        assertEquals(NO_PATIENCE, game.getPatienceSeconds());
+        assertEquals(GameState.PATIENCE_SECONDS,
+            new GameState(new Random(1)).getPatienceSeconds());
+    }
+
     // ---- restart ----
 
     @Test

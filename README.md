@@ -15,7 +15,7 @@ Source: https://github.com/jcvjr/CS2114-Project3-Group94
 | Queue implemented and used | `Line`, an array-based FIFO queue with a fixed capacity of 6. It is the only queue, and `GameState` owns the only instance. |
 | Stretch goals | **Built:** patience timer, rising difficulty. **Not built:** food queue, preparation times. |
 | Bad input handled | Yes, see the table below. |
-| JUnit tests run | 122 tests in 6 files, all passing. |
+| JUnit tests run | 127 tests in 7 files, all passing. |
 
 ### Bad input and where it is tested
 
@@ -38,7 +38,7 @@ Requires Java 11 or newer (developed with Java 21). This is an Eclipse project (
 
 1. *File > Import > Existing Projects into Workspace*, and choose this folder.
 2. **Run the game:** right-click `src/queuebrew/QueueBrew.java` > *Run As > Java Application*.
-3. **Run the tests:** right-click the `test` folder > *Run As > JUnit Test*. All 122 should pass. The 15 tests in `QueueBrewGUITest` drive the real window and need a display. They are skipped, not failed, on a machine without one.
+3. **Run the tests:** right-click the `test` folder > *Run As > JUnit Test*. All 127 should pass. The 15 tests in `QueueBrewGUITest` drive the real window and need a display. They are skipped, not failed, on a machine without one.
 4. **Run the model without any window:** run `queuebrew.ModelDriver` (see below).
 
 ### From a command line
@@ -47,15 +47,17 @@ Compile and run the program (no JUnit needed):
 
 ```
 javac -d bin src/queuebrew/*.java
-java -cp bin queuebrew.QueueBrew
+java -cp "bin;src" queuebrew.QueueBrew
 java -cp bin queuebrew.ModelDriver
 ```
+
+The game loads its pictures from `src/queuebrew/sprites`, which is why `src` is on the classpath. On macOS or Linux write `bin:src` instead of `bin;src`. (Eclipse copies the pictures for you.)
 
 To run the tests without Eclipse, download the `junit-platform-console-standalone` jar (version 1.10 or newer) from Maven Central and put it in this folder. We run the tests from Eclipse, and have not run this command-line variant:
 
 ```
 javac -d bin -cp junit-platform-console-standalone.jar src/queuebrew/*.java test/queuebrew/*.java
-java -jar junit-platform-console-standalone.jar execute --class-path bin --scan-class-path
+java -jar junit-platform-console-standalone.jar execute --class-path "bin;src" --scan-class-path
 ```
 
 ### The console driver
@@ -64,7 +66,7 @@ java -jar junit-platform-console-standalone.jar execute --class-path bin --scan-
 
 ### How to play
 
-Click ingredient buttons to fill the cup so it matches the front customer's recipe (the recipe card is on the right), then click Complete Order. Clear Cup empties the cup. A wrong cup locks all the buttons for 3 seconds. The front customer leaves after 15 seconds if you have not served them, and you lose a life. When a day ends, the game pauses and a popup says you completed the day. Click OK to start the next one. The line is empty at the start of each day, but each customer still in line when a day ends costs a life. When the game ends, a win or lose screen offers Play Again.
+Click ingredient buttons to fill the cup so it matches the front customer's recipe (the recipe card is on the right), then click Complete Order. Clear Cup empties the cup. A wrong cup locks all the buttons for 3 seconds. The line stands at the counter with the front customer on the left, each with a bubble showing the drink they want; the front customer's bar and angry face show they are about to leave. The front customer leaves after 15 seconds if you have not served them, and you lose a life. When a day ends, the game pauses and a popup says you completed the day. Click OK to start the next one. The line is empty at the start of each day, but each customer still in line when a day ends costs a life. When the game ends, a win or lose screen offers Play Again.
 
 ### Layout
 
@@ -78,10 +80,15 @@ src/queuebrew/
   GameInfo, GameListener            the model/view boundary (read-only getters + one callback)
   QueueBrew                         controller: owns the 1-second Timer, forwards clicks, wires model and view
   QueueBrewGUI                      view: the game screen and the win/lose screen
+  Art, Sprites                      view: custom-painted pieces, and the picture loader
+  sprites/                          the pixel-art PNGs
   ModelDriver                       console driver: plays a full game, no window
 test/queuebrew/
   OrderAndCustomerTest, MenuAndOrderTest, LineTest, TimeUtilTest, GameStateTest   JUnit 5, model only, no window
   QueueBrewGUITest                  JUnit 5, drives the real view and controller around a real model
+  SpritesTest                       JUnit 5, every picture the view asks for exists
+tools/
+  make_sprites.py                   draws all the sprites (Python + Pillow); rerun it to change the art
 docs/
   QueueBrew-slides.pptx             draft slide deck for the lightning demo
   patience-timer-plan.md            the plan and class-change prediction for the change feature
@@ -104,11 +111,14 @@ One row per class and test file: who worked on it and how. This is the team's ow
 | `GameListener.java` | JC | Wrote from the spec's boundary section; GenAI-assisted |
 | `QueueBrew.java` | JC | Wrote the controller; later click handlers and Play Again GenAI-assisted |
 | `QueueBrewGUI.java` | Shea | Wrote the thin view; later additions (ingredient buttons, popup, patience countdown, win/lose screen) GenAI-assisted |
+| `Art.java` | JC | Custom-painted view pieces (shop, customers, cup, hearts, buttons); GenAI-generated at our request |
+| `Sprites.java`, `sprites/`, `tools/make_sprites.py` | JC | Picture loader and all pixel art; GenAI-generated at our request |
 | `ModelDriver.java` | JC | GenAI-assisted (not in the spec) |
 | `LineTest.java` | Nandini | Tested; interleaved FIFO test added later. GenAI-assisted |
 | `OrderAndCustomerTest.java` | Veronica | Tested; GenAI-assisted |
 | `MenuAndOrderTest.java` | Veronica | Tested; GenAI-assisted. A teammate added the `isIngredient` and `getIngredients` tests |
 | `TimeUtilTest.java` | Nandini | Tested; GenAI-assisted |
+| `SpritesTest.java` | JC | GenAI-assisted |
 | `GameStateTest.java` | Veronica | Tested; later tests for the new rules GenAI-assisted |
 | `QueueBrewGUITest.java` | JC | Wrote and tested the view and controller tests; GenAI-assisted |
 | `README.md`, `docs/` | JC | GenAI-assisted; slide deck drafted with GenAI and edited by the team |
@@ -123,7 +133,7 @@ We used Claude (Claude Code) throughout. Most of the code and tests were drafted
 
 **Deliverable 4 (Prototype 2).** We asked Claude to add the drink-making cup, a wrong-order lockout, random and faster arrivals, a pause and popup between days, clearing the line at closing, a life lost for each customer left waiting, the patience timer, a win/lose screen with Play Again, GUI tests and an interleaved FIFO test, and to keep a change log of every departure from the spec. For the change feature we first asked for a plan with a prediction of which classes would change, and that prediction matched what happened. Its new tests caught a real bug (`Menu.isIngredient(null)` threw a `NullPointerException` instead of returning false), which it fixed. We also had it break the code on purpose (no walk-outs, no restart, dropped clicks) to confirm the new tests fail when they should.
 
-**Since Deliverable 4 (final build).** We asked Claude to close the two boundary leaks (move `GameStatus` into its own enum and add `GameInfo.getTotalDays()`), to finish this README, and to draft the slide deck, which it built with `python-pptx` and checked by rendering every slide. 122 tests pass.
+**Since Deliverable 4 (final build).** We asked Claude to close the two boundary leaks (move `GameStatus` into its own enum and add `GameInfo.getTotalDays()`), to finish this README, and to draft the slide deck, which it built with `python-pptx` and checked by rendering every slide. We then asked it for a more game-like window: it drew all of the pixel art with a Python script, rebuilt the view around it, and checked screenshots of the result. The artwork is GenAI-made. 127 tests pass.
 
 [TEAM: add what each of you personally reviewed or changed, what you asked Claude yourselves, and anything you rejected.]
 
@@ -137,7 +147,7 @@ The rest of this file records how the project changed. It is kept as a log, in o
 |---|---|---|
 | What it is | The first working slice. The model stands alone, with a thin view. One **Complete Order** button removes the front customer. | The same game made deeper and harder: making the drink, a wrong-order lockout, random and faster arrivals, a day-end popup, and lives lost for customers left waiting. The patience timer is the change feature. |
 | Code | Commit `7b1a2e5`, exactly as handed in for Deliverable 3 | Every commit after it (`7519ee0` onward) up to the current code |
-| Tests | 38 | 122 |
+| Tests | 38 | 127 |
 | Change-log rows | 1 to 8 | 9 onward |
 | README sections | "Prototype 1 Reflection" and "Prototype 1 Next Steps" (kept exactly as submitted) | "Reflection" and "Next Steps" |
 
@@ -159,12 +169,12 @@ This is a running log. Every time the prototype departs from the Scope or the Sp
 | 4 | Validation strictness | `Order`/`Customer` reject null or empty. | Also reject blank (whitespace-only) text. | The spec's own test table hinted at it, and a name of spaces is as bad as an empty one. |
 | 5 | Messages | Spec gave two message texts, and never said when a message goes away. | Messages are public constants in `GameState`. `tick()` clears the message at the start of each tick, and a successful action clears it. | Fills a gap, and keeps tests and the view from retyping the text. |
 | 6 | `arrivalIntervalForDay` | Spec: private, and "can be static". | `private static`, tested through behavior (8 s on day 1, 7 s on day 2). | Spec had it private. Behavior tests are enough. |
-| 7 | Test plan | One normal and one bad-input test per public method. | Tests are grouped by behavior (122 now). Trivial getters are covered inside scenario tests. Added tests the spec did not list (see rows below). | Fewer, more meaningful tests. Every spec'd case is still covered. |
+| 7 | Test plan | One normal and one bad-input test per public method. | Tests are grouped by behavior (127 now). Trivial getters are covered inside scenario tests. Added tests the spec did not list (see rows below). | Fewer, more meaningful tests. Every spec'd case is still covered. |
 | 8 | Console driver | Not in the spec. | `ModelDriver` plays a whole game with no window. | The "tiny driver" the Deliverable 3 rubric asks for. |
 
 ### Prototype 2 changes (after the Deliverable 3 hand-in)
 
-Same columns. Rows 9 to 22 were made in commits `7519ee0` to `050ea57`, row 24 in `e429481`, row 23 (the patience timer) in `1e21d4d`, rows 25 to 27 in `694fa56`, and row 28 in the final build. Add a row for every new change.
+Same columns. Rows 9 to 22 were made in commits `7519ee0` to `050ea57`, row 24 in `e429481`, row 23 (the patience timer) in `1e21d4d`, rows 25 to 27 in `694fa56`, and rows 28 and 29 in the final build. Add a row for every new change.
 
 | # | Area | Scope / Spec said | Prototype 2 does | Why |
 |---|---|---|---|---|
@@ -188,6 +198,7 @@ Same columns. Rows 9 to 22 were made in commits `7519ee0` to `050ea57`, row 24 i
 | 26 | **GUI tests** (Prototype 2) | Prototype 1 had no automated test for the view or controller. | `QueueBrewGUITest` (15 tests) builds the real view and controller around a real model and looks components up by name. It clicks buttons and ticks the model directly, so nothing waits for real time. It checks that the view shows the model's state, that clicks flow through the controller into the model, the bad-input cases (complete with nobody in line, an empty cup, a wrong order, a full cup), both end screens, and Play Again. Skipped on a machine with no display. Components now have names, and `QueueBrew.getGui()` and `QueueBrewGUI.getFrame()` are package-private for tests. | The Deliverable 4 rubric asks for the view to be connected to the model and shown to work. The model tests still carry the coverage, and these only add the view. |
 | 27 | **More model tests** (Prototype 2) | Rubric "Exceeds": tests check order after interleaved enqueues and dequeues. | `LineTest` gains a test that mixes enqueues and dequeues (including a full line and an empty one) and compares every step with a plain `ArrayDeque`. Also added: tests for `GameState.getIngredients()` and `getRecipeCard()` (and that the view cannot change the menu through them), `Menu.getDrinks()`, and the `isIngredient` and `getIngredients` tests a teammate added to `MenuAndOrderTest`. | Closes gaps found in a review of the tests against the rubric. |
 | 28 | **Boundary leaks closed** (final build) | The spec's class table lists a `GameStatus` class. Prototypes 1 and 2 nested it inside the rules class as `GameState.Status`, and the view read `GameState.TOTAL_DAYS` directly. | `GameStatus` is now its own top-level enum, and `GameInfo.getStatus()` returns it. New `GameInfo.getTotalDays()` replaces the view's use of `GameState.TOTAL_DAYS`. `QueueBrewGUI`, `GameInfo` and `GameListener` no longer mention `GameState` at all. | Both leaks were listed in the Prototype 1 reflection and again as "what design change would make the next feature cheaper". A view that cannot see `GameState` cannot reach the rules by accident. 2 new tests. |
+| 29 | **Pixel-art game window** (final build) | Scope and Spec: a plain window with labels, a list, and a button. | The view now draws the shop with sprites: customers standing in line with a bubble showing their drink, an angry face and a patience bar on the front customer, pictures on the ingredient buttons and the menu board, a mug that fills in layers as you add ingredients, hearts for lives, and trophy or spilled-cup end screens. New view classes `Art` and `Sprites`, with 37 PNGs drawn by `tools/make_sprites.py`. The model gains one getter, `GameInfo.getPatienceSeconds()`, so the view can draw a patience bar. The controller did not change. A missing picture shows a placeholder instead of crashing. | Player request: the game should look and feel more like a game. The rules did not move, which shows the model/view boundary doing its job. 5 new tests. |
 
 ## Changes between prototypes
 
@@ -205,7 +216,8 @@ What is different between the **Deliverable 3 hand-in** (commit `7b1a2e5`) and t
 | `e429481` (Prototype 2 begins) | **Harder arrivals**: the average gap shrinks to 3 s on day 7, with gaps of 2 to 4 s. Prototype 2 README and the patience-timer plan added. | 24 | 81 |
 | `1e21d4d` | **Patience timer**: the customer at the front of the line walks out after 15 s, costing a life, while the customers behind keep their place. The view shows a countdown. | 23 | 92 |
 | `694fa56` | **Restart and win/lose screen**: a separate YOU WIN / GAME OVER screen with the reason and a Play Again button. **GUI tests** that drive the real window. A dedicated interleaved FIFO test and more model tests, including a teammate's. | 25, 26, 27 | 120 |
-| final build | **Boundary leaks closed**: `GameStatus` is its own enum and the view gets the day count from `GameInfo.getTotalDays()`, so the view never mentions `GameState`. README finished and a draft slide deck added in `docs/`. | 28 | 122 |
+| `9cf35fb` | **Boundary leaks closed**: `GameStatus` is its own enum and the view gets the day count from `GameInfo.getTotalDays()`, so the view never mentions `GameState`. README finished and a draft slide deck added in `docs/`. | 28 | 122 |
+| next commit | **Pixel-art window**: sprites for customers, drinks, ingredients and the shop, a filling mug, hearts and new end screens. | 29 | 127 |
 
 ### At a glance: D3 hand-in versus now
 
@@ -213,11 +225,11 @@ What is different between the **Deliverable 3 hand-in** (commit `7b1a2e5`) and t
 |---|---|---|
 | Model classes | `Order`, `Customer`, `Line`, `TimeUtil`, `GameState` | Adds `Menu` and `GameStatus`. `Order` gains `getIngredients()`, `matches()` and a recipe constructor. `Line` gains `clear()`. |
 | `GameState` | `tick()`, `completeFrontOrder()`, `addListener()` | Adds `addIngredient()`, `clearCup()`, `startNextDay()`, `restart()` and constructors taking an arrival jitter and a patience length. New rules: the front customer walks out after 15 s, cup matching, wrong-order lockout, random arrival gaps that shrink toward day 7, pause between days, line clears at closing, lives lost for leftover customers, quiet last 3 seconds. |
-| `GameInfo` (what the view can read) | 8 getters | 15: adds `getCup()`, `getIngredients()`, `getRecipeCard()`, `getPenaltySecondsLeft()`, `isBetweenDays()`, `getFrontPatienceLeft()` and `getTotalDays()`. |
+| `GameInfo` (what the view can read) | 8 getters | 16: adds `getCup()`, `getIngredients()`, `getRecipeCard()`, `getPenaltySecondsLeft()`, `isBetweenDays()`, `getFrontPatienceLeft()`, `getTotalDays()` and `getPatienceSeconds()`. |
 | Controller (`QueueBrew`) | `onCompleteClicked()` | Adds `onIngredientClicked()`, `onClearCupClicked()`, `onNextDayClicked()` and `onPlayAgainClicked()`, plus a constructor that takes a game. Still no game rules in it. |
 | View (`QueueBrewGUI`) | Labels, line list, one button | Adds ingredient buttons, Clear Cup, a cup display, a recipe card, the lockout countdown, the end-of-day popup, and a separate win/lose screen with Play Again. Still keeps no game state of its own. |
 | `ModelDriver` | Plays a game by completing orders on a timer | Builds each drink and takes a clicks-per-second argument (default 3). |
-| Tests | 38, in 4 files | 122, in 6 files (adds `MenuAndOrderTest` and `QueueBrewGUITest`). |
+| Tests | 38, in 4 files | 127, in 7 files (adds `MenuAndOrderTest`, `QueueBrewGUITest` and `SpritesTest`). |
 | Not built | Patience timer, food queue, preparation times | Patience timer is built in Prototype 2 ([plan](docs/patience-timer-plan.md)). Food queue and preparation times are dropped. |
 
 ### What stayed the same
@@ -365,7 +377,7 @@ No. The view learned exactly one new thing, `GameInfo.getFrontPatienceLeft()`, a
 
 - The patience length (15 s) and its cost (one life) are defaults chosen without a playtest, and the walk-out message is visible for only one second because the next tick clears it.
 - There is no score, and game balance (arrival gaps, patience, lockout, life loss for leftover customers) is only lightly playtested.
-- The window is plain, which is why a more game-like GUI is our next step. (The two boundary leaks this section used to list, `Status` inside `GameState` and the view reading `GameState.TOTAL_DAYS`, are fixed in change-log row 28.)
+- The window now uses pixel art (row 29) but has no animation or sound. (The two boundary leaks this section used to list, `Status` inside `GameState` and the view reading `GameState.TOTAL_DAYS`, are fixed in change-log row 28.)
 
 ### What design change would make the next feature cheaper?
 
@@ -392,7 +404,7 @@ No. The view learned exactly one new thing, `GameInfo.getFrontPatienceLeft()`, a
 
 ### What we would do next
 
-- **Make the GUI feel more like a game:** art, sound, animation and a clearer layout, all behind `GameInfo` so the model does not change.
+- ~~Make the GUI feel more like a game~~ pixel art is **done** (row 29). Still open: animation and sound, behind the same boundary.
 - A score, and message text that stays on screen longer than one second.
 - A proper playtest of the balance with people who have not seen the game.
 
