@@ -16,6 +16,7 @@ Source: https://github.com/jcvjr/CS2114-Project3-Group94
 | Stretch goals | **Built:** patience timer, rising difficulty. **Not built:** food queue, preparation times. |
 | Bad input handled | Yes, see the table below. |
 | JUnit tests run | 127 tests in 7 files, all passing. |
+| Individual writeups | In [`writeups/`](writeups/). |
 
 ### Bad input and where it is tested
 
@@ -92,6 +93,7 @@ tools/
 docs/
   QueueBrew-slides.pptx             draft slide deck for the lightning demo
   patience-timer-plan.md            the plan and class-change prediction for the change feature
+writeups/                           each team member's individual reflection
 ```
 
 ## Attribution
@@ -133,9 +135,11 @@ We used Claude (Claude Code) throughout. Most of the code and tests were drafted
 
 **Deliverable 4 (Prototype 2).** We asked Claude to add the drink-making cup, a wrong-order lockout, random and faster arrivals, a pause and popup between days, clearing the line at closing, a life lost for each customer left waiting, the patience timer, a win/lose screen with Play Again, GUI tests and an interleaved FIFO test, and to keep a change log of every departure from the spec. For the change feature we first asked for a plan with a prediction of which classes would change, and that prediction matched what happened. Its new tests caught a real bug (`Menu.isIngredient(null)` threw a `NullPointerException` instead of returning false), which it fixed. We also had it break the code on purpose (no walk-outs, no restart, dropped clicks) to confirm the new tests fail when they should.
 
-**Since Deliverable 4 (final build).** We asked Claude to close the two boundary leaks (move `GameStatus` into its own enum and add `GameInfo.getTotalDays()`), to finish this README, and to draft the slide deck, which it built with `python-pptx` and checked by rendering every slide. We then asked it for a more game-like window: it drew all of the pixel art with a Python script, rebuilt the view around it, and checked screenshots of the result. The artwork is GenAI-made. 127 tests pass.
+**Since Deliverable 4 (final build).** We asked Claude to close the two boundary leaks (move `GameStatus` into its own enum and add `GameInfo.getTotalDays()`), to finish this README, and to draft the slide deck, which it built with `python-pptx` and checked by rendering every slide. We then asked it for a more game-like window: it drew all of the pixel art with a Python script, rebuilt the view around it, and checked screenshots of the result. The artwork is GenAI-made. 127 tests pass. We also asked it to explain how the sprites and the model/view/controller split work, and to check the slides against the assignment rubric.
 
-[TEAM: add what each of you personally reviewed or changed, what you asked Claude yourselves, and anything you rejected.]
+**JC:** I had Claude do almost everything, gave it specific instructions, and tested thoroughly, trying to break everything. I playtested and asked for changes from what I found (for example, that the game was too easy).
+
+[TEAM: other members add what you personally reviewed or changed, what you asked Claude, and anything you rejected.]
 
 ## Project history
 
@@ -217,7 +221,7 @@ What is different between the **Deliverable 3 hand-in** (commit `7b1a2e5`) and t
 | `1e21d4d` | **Patience timer**: the customer at the front of the line walks out after 15 s, costing a life, while the customers behind keep their place. The view shows a countdown. | 23 | 92 |
 | `694fa56` | **Restart and win/lose screen**: a separate YOU WIN / GAME OVER screen with the reason and a Play Again button. **GUI tests** that drive the real window. A dedicated interleaved FIFO test and more model tests, including a teammate's. | 25, 26, 27 | 120 |
 | `9cf35fb` | **Boundary leaks closed**: `GameStatus` is its own enum and the view gets the day count from `GameInfo.getTotalDays()`, so the view never mentions `GameState`. README finished and a draft slide deck added in `docs/`. | 28 | 122 |
-| next commit | **Pixel-art window**: sprites for customers, drinks, ingredients and the shop, a filling mug, hearts and new end screens. | 29 | 127 |
+| `4cee38d` | **Pixel-art window**: sprites for customers, drinks, ingredients and the shop, a filling mug, hearts and new end screens. | 29 | 127 |
 
 ### At a glance: D3 hand-in versus now
 
@@ -237,6 +241,21 @@ What is different between the **Deliverable 3 hand-in** (commit `7b1a2e5`) and t
 - `Line` is still the only queue, with the same `enqueue`, `dequeue`, `peek`, `isEmpty`, `getSize`, `getCapacity` and `toArray` behaviour, so FIFO order never changed.
 - The model still has no Swing imports. Everything above was tested without a window.
 - `GameInfo` and `GameListener` are still the only way the view sees the model, and now the view does not mention `GameState` either.
+
+## Changes between Prototype 2 and Final
+
+Prototype 2 here means the code at the end of the Deliverable 4 week (commit `d7036e8`, Nov 20). Everything after it is the final build.
+
+| Part | Prototype 2 | Final |
+|---|---|---|
+| Model/view boundary | The view read `GameState.Status` and `GameState.TOTAL_DAYS`, and `GameInfo` depended on the class that implements it. | `GameStatus` is its own enum and `GameInfo.getTotalDays()` was added. The view never mentions `GameState` (change-log row 28). |
+| Game window | Plain labels, a text list of the line, and text buttons. | Pixel art: the shop, customer sprites with drink bubbles, a patience bar and angry face, picture buttons and menu, a mug that fills, hearts, and illustrated end screens (row 29). |
+| New files | | `GameStatus.java`, `Art.java`, `Sprites.java`, `sprites/`, `tools/make_sprites.py`, `SpritesTest.java` |
+| `GameInfo` | 14 getters | 16: adds `getTotalDays()` and `getPatienceSeconds()` |
+| Game rules | Cup, lockout, faster random arrivals, day pause, closing penalty, patience timer, Play Again | **Unchanged** |
+| Controller (`QueueBrew`) | Forwards clicks and runs the timer | Same behaviour |
+| Tests | 120 in 6 files | 127 in 7 files |
+| Documents | README organised by prototype | README opens with final status, run instructions, attribution and GenAI note. Adds a slide deck and `writeups/`. |
 
 ## Prototype 1 Reflection (Deliverable 3, as handed in)
 
