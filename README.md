@@ -137,9 +137,7 @@ We used Claude (Claude Code) throughout. Most of the code and tests were drafted
 
 **Since Deliverable 4 (final build).** We asked Claude to close the two boundary leaks (move `GameStatus` into its own enum and add `GameInfo.getTotalDays()`), to finish this README, and to draft the slide deck, which it built with `python-pptx` and checked by rendering every slide. We then asked it for a more game-like window: it drew all of the pixel art with a Python script, rebuilt the view around it, and checked screenshots of the result. The artwork is GenAI-made. 127 tests pass. We also asked it to explain how the sprites and the model/view/controller split work, and to check the slides against the assignment rubric.
 
-**JC:** I had Claude do almost everything, gave it specific instructions, and tested thoroughly, trying to break everything. I playtested and asked for changes from what I found (for example, that the game was too easy).
 
-[TEAM: other members add what you personally reviewed or changed, what you asked Claude, and anything you rejected.]
 
 ## Project history
 
